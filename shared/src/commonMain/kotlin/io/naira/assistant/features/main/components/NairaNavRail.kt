@@ -31,6 +31,8 @@ fun NairaNavRail(
     currentRoute: String?,
     onTabSelected: (MainTab) -> Unit,
     onMicClick: () -> Unit,
+    selectedTab: String? = currentRoute,
+    micSelected: Boolean = currentRoute == MainTab.Chat.route,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -57,11 +59,14 @@ fun NairaNavRail(
                 MainTab.entries.forEach { tab ->
                     NavRailItem(
                         tab = tab,
-                        selected = currentRoute == tab.route,
+                        selected = selectedTab == tab.route,
                         onClick = { onTabSelected(tab) },
                     )
                 }
-                MicRailItem(onClick = onMicClick)
+                MicRailItem(
+                    selected = micSelected,
+                    onClick = onMicClick,
+                )
             }
         }
     }
@@ -105,9 +110,11 @@ private fun NavRailItem(
 
 @Composable
 private fun MicRailItem(
+    selected: Boolean,
     onClick: () -> Unit,
 ) {
     val activeColor = MaterialTheme.colorScheme.primary
+    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
     val interactionSource = remember { MutableInteractionSource() }
 
     Column(
@@ -125,12 +132,12 @@ private fun MicRailItem(
         Icon(
             imageVector = Icons.Filled.Mic,
             contentDescription = "Mic",
-            tint = activeColor,
+            tint = if (selected) activeColor else inactiveColor,
             modifier = Modifier.size(24.dp),
         )
         Text(
             text = "Mic",
-            color = activeColor,
+            color = if (selected) activeColor else inactiveColor,
             style = MaterialTheme.typography.labelSmall,
         )
     }

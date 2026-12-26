@@ -7,5 +7,7 @@ sealed class Route(val route: String) {
     data object Chat : Route("chat")
     data object Space : Route("space")
     data object Recent : Route("recent")
+    data object Explore : Route("explore")
     data object Settings : Route("settings")
+    data object Customize : Route("customize")
 }

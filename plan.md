@@ -38,27 +38,27 @@ State holders should be ViewModels or plain state holders in `commonMain` (`andr
 
 - [ ] Remove `Route.Space` or register a real screen for it (see open decisions).
 - [ ] Move inline user-facing strings to Compose resources (`composeResources/values/strings.xml`).
-- [ ] Introduce an `AppContainer` created in `App()` and passed down; owns `ThemeManager`, repositories, and the AI service.
+- [x] Introduce an `AppContainer` created in `App()` and passed down; owns `ThemeManager`, repositories, and the AI service.
 - [x] Add a multiplatform key-value persistence abstraction and persist `ThemeMode` across restarts.
 - [x] Add SQLDelight local database with `conversation`/`chat_message` schema and Android/Desktop drivers.
 - [ ] Unify `ThemeMode` default restoration with the splash flow if needed.
 
 Verification: `./gradlew :shared:testAndroidHostTest :shared:jvmTest` and `./gradlew :androidApp:assembleDebug`.
 
-### Phase 1 — Chat MVP with Koog
+### Phase 1 — Chat MVP (multi-provider AI layer)
 
-- [ ] Domain models: `ChatRole` (User/Assistant/System), `ChatMessage` (id, role, content, timestamp), `Conversation` (id, title, messages, createdAt, updatedAt).
-- [ ] `ChatRepository` interface with an in-memory implementation first.
-- [ ] Koog agent service (provider/API key config, system prompt, streaming token updates) wrapping `koog-agents`.
-- [ ] `ChatViewModel` with states for empty, loading, streaming, and error; supports sending, cancelling, and retrying.
-- [ ] `ChatScreen` UI: message list (`LazyColumn` with auto-scroll), composer with send button, streaming/loading indicator, empty state, error/retry.
-- [ ] Provider/API-key configuration in Settings or a dedicated AI settings screen.
-- [ ] Unit tests for `ChatViewModel`/repository using a fake agent; no network calls in tests.
+- [x] Domain models: `ChatRole` (User/Assistant/System), `ChatMessage` (id, role, content, timestamp), `Conversation` (id, title, messages, createdAt, updatedAt).
+- [x] `ChatRepository` interface with an in-memory implementation first.
+- [x] Provider-agnostic AI layer (replaced initial Koog wrapper): codecs encode/decode requests, responses, streaming events, tool calls, usage, errors, and model catalogs for OpenAI, Google Gemini, OpenRouter, Grok/xAI, Groq, Meta Llama, and TokensBD.
+- [x] `ChatViewModel` with states for empty, loading, streaming, and error; supports sending, cancelling, and retrying.
+- [x] `ChatScreen` UI: message list (`LazyColumn` with auto-scroll), composer with send button, streaming/loading indicator, empty state, error/retry.
+- [x] Multi-provider API-key/model/base-URL configuration in Settings, persisted per provider.
+- [x] Unit tests for `ChatViewModel`/repository using a fake agent, codec tests, and local-HTTP transport tests; no external network calls in tests.
 
 ### Phase 2 — Persistence, Home, and Recent
 
-- [ ] Persist conversations locally using the SQLDelight `NairaDatabase` (schema already in place — confirm engine and migrations).
-- [ ] Chat loads/saves the active conversation; auto-title from the first user prompt.
+- [x] Persist conversations locally using the SQLDelight `NairaDatabase` (schema already in place — confirm engine and migrations).
+- [ ] Chat loads/saves the active conversation; auto-title from the first user prompt. (Loads/saves latest conversation; auto-titling not done.)
 - [ ] `RecentScreen`: list conversations, search, rename, delete; tapping one opens `Chat` for that conversation.
 - [ ] Add an optional conversation id argument to the `Chat` route.
 - [ ] `HomeScreen`: greeting, recent conversations, quick prompts, CTA to chat/mic.
@@ -92,7 +92,7 @@ Verification: `./gradlew :shared:testAndroidHostTest :shared:jvmTest` and `./gra
 
 ## Open decisions
 
-1. **AI provider and credentials**: which Koog LLM provider(s) to support first and how users supply API keys (and where keys are stored on each platform).
+1. **AI provider and credentials**: 7 providers are implemented (OpenAI, Gemini, OpenRouter, Grok, Groq, Meta, TokensBD) with per-provider keys stored in `UserSettings`; pending: model listing UI, tool-calling UI, secure key storage.
 2. **Conversation storage**: SQLDelight is wired in; confirm it as the storage engine and decide on migrations and local-only vs sync.
 3. **Desktop voice input**: whether to implement recording/STT or make mic Android-only initially.
 4. **What "Space" is**: its purpose and whether it becomes a top-level tab.
