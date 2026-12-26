@@ -9,7 +9,8 @@ Deliver a working personal AI assistant across Android and Desktop on top of the
 - Kotlin Multiplatform project targeting Android and Desktop (JVM) with shared Compose UI.
 - Splash screen and root navigation to the main shell.
 - Adaptive main shell: drawer, header, bottom bar with center mic FAB (compact) and nav rail (>= 840dp), four tabs (`Home`, `Chat`, `Recent`, `Settings`).
-- Material3 light/dark palette with runtime `ThemeMode` switch in Settings (not persisted).
+- Material3 light/dark palette with runtime `ThemeMode` switch in Settings, persisted via multiplatform-settings.
+- SQLDelight local database (`NairaDatabase`: `conversation` and `chat_message` tables, CRUD queries) with Android and Desktop drivers.
 - Drawer, header, bottom bar, and nav rail components with accessibility and haptic handling.
 
 ## Target structure
@@ -38,7 +39,8 @@ State holders should be ViewModels or plain state holders in `commonMain` (`andr
 - [ ] Remove `Route.Space` or register a real screen for it (see open decisions).
 - [ ] Move inline user-facing strings to Compose resources (`composeResources/values/strings.xml`).
 - [ ] Introduce an `AppContainer` created in `App()` and passed down; owns `ThemeManager`, repositories, and the AI service.
-- [ ] Add a multiplatform key-value persistence abstraction and persist `ThemeMode` across restarts.
+- [x] Add a multiplatform key-value persistence abstraction and persist `ThemeMode` across restarts.
+- [x] Add SQLDelight local database with `conversation`/`chat_message` schema and Android/Desktop drivers.
 - [ ] Unify `ThemeMode` default restoration with the splash flow if needed.
 
 Verification: `./gradlew :shared:testAndroidHostTest :shared:jvmTest` and `./gradlew :androidApp:assembleDebug`.
@@ -55,7 +57,7 @@ Verification: `./gradlew :shared:testAndroidHostTest :shared:jvmTest` and `./gra
 
 ### Phase 2 — Persistence, Home, and Recent
 
-- [ ] Persist conversations locally (decision pending: SQLDelight/Room KMP vs JSON files over the key-value store).
+- [ ] Persist conversations locally using the SQLDelight `NairaDatabase` (schema already in place — confirm engine and migrations).
 - [ ] Chat loads/saves the active conversation; auto-title from the first user prompt.
 - [ ] `RecentScreen`: list conversations, search, rename, delete; tapping one opens `Chat` for that conversation.
 - [ ] Add an optional conversation id argument to the `Chat` route.
@@ -91,7 +93,7 @@ Verification: `./gradlew :shared:testAndroidHostTest :shared:jvmTest` and `./gra
 ## Open decisions
 
 1. **AI provider and credentials**: which Koog LLM provider(s) to support first and how users supply API keys (and where keys are stored on each platform).
-2. **Conversation storage**: local-only vs cross-device sync; storage engine choice.
+2. **Conversation storage**: SQLDelight is wired in; confirm it as the storage engine and decide on migrations and local-only vs sync.
 3. **Desktop voice input**: whether to implement recording/STT or make mic Android-only initially.
 4. **What "Space" is**: its purpose and whether it becomes a top-level tab.
 5. **Accounts**: whether authentication/log out is in scope; no auth exists today.

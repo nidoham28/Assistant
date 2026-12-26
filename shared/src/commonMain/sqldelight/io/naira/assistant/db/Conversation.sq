@@ -1,0 +1,43 @@
+CREATE TABLE conversation (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE chat_message (
+    id TEXT NOT NULL PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX chat_message_conversation_id ON chat_message(conversation_id);
+
+selectAllConversations:
+SELECT * FROM conversation ORDER BY updated_at DESC;
+
+selectConversationById:
+SELECT * FROM conversation WHERE id = ?;
+
+insertConversation:
+INSERT INTO conversation(id, title, created_at, updated_at) VALUES (?, ?, ?, ?);
+
+updateConversationTitle:
+UPDATE conversation SET title = ?, updated_at = ? WHERE id = ?;
+
+touchConversation:
+UPDATE conversation SET updated_at = ? WHERE id = ?;
+
+deleteConversation:
+DELETE FROM conversation WHERE id = ?;
+
+selectMessagesForConversation:
+SELECT * FROM chat_message WHERE conversation_id = ? ORDER BY created_at ASC;
+
+insertMessage:
+INSERT INTO chat_message(id, conversation_id, role, content, created_at) VALUES (?, ?, ?, ?, ?);
+
+deleteMessagesForConversation:
+DELETE FROM chat_message WHERE conversation_id = ?;

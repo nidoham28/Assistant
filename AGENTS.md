@@ -14,7 +14,7 @@ Naira Assistant is a Kotlin Multiplatform / Compose Multiplatform app targeting 
 | `androidApp` | Android application. `MainActivity` enables edge-to-edge and calls `App()`. |
 | `desktopApp` | Desktop launcher (`io.naira.assistant.MainKt`) calling `App()`. |
 
-Dependency versions are centralized in `gradle/libs.versions.toml`. Key versions: Kotlin 2.5.0, Compose Multiplatform 1.13.0, Material3 1.13.0, AGP 9.5.3, Navigation Compose 2.10.0, Koog 1.5.0. Android: compileSdk/targetSdk 37 (minor 1), minSdk 26, JVM 11. Gradle wrapper 9.9.3 with a JDK 21 daemon toolchain.
+Dependency versions are centralized in `gradle/libs.versions.toml`. Key versions: Kotlin 2.5.0, Compose Multiplatform 1.13.0, Material3 1.13.0, AGP 9.5.3, Navigation Compose 2.10.0, Koog 1.5.0, SQLDelight 2.4.1, multiplatform-settings 1.3.0. Android: compileSdk/targetSdk 37 (minor 1), minSdk 26, JVM 11. Gradle wrapper 9.9.3 with a JDK 21 daemon toolchain.
 
 ## Commands
 
@@ -39,7 +39,11 @@ Android builds require `local.properties` with `sdk.dir` (machine-specific, giti
   - Tab navigation goes through `NavHostController.navigateToTab(tab)` with `popUpTo(graph.findStartDestination().id) { saveState = true }`, `launchSingleTop = true`, `restoreState = true`.
 - `MainTab` enum (`features/main/components/MainTab.kt`) is the single source for tab route/label/icon; both nav components iterate `MainTab.entries`.
 - `DrawerAction` enum (`features/main/components/Drawer.kt`) drives drawer rows; `MainScreen` currently handles only `SETTINGS`.
-- Theme (`ui/theme/`): `Color.kt` light/dark palettes, `Theme.kt` `NairaAssistantTheme`, `ThemeManager.kt` `ThemeMode` (`System`/`Light`/`Dark`) held in Compose state (in-memory only).
+- Theme (`ui/theme/`): `Color.kt` light/dark palettes, `Theme.kt` `NairaAssistantTheme`, `ThemeManager.kt` `ThemeMode` (`System`/`Light`/`Dark`). `ThemeManager` persists the selected mode through `UserSettings` backed by multiplatform-settings.
+- Persistence (`data/local/`):
+  - SQLDelight 2.4.1 database `NairaDatabase` (package `io.naira.assistant.db`), schema at `shared/src/commonMain/sqldelight/io/naira/assistant/db/Conversation.sq` (tables `conversation`, `chat_message`; CRUD queries in `ConversationQueries`). Generated at build time into `shared/build/generated/sqldelight/` — do not commit or edit generated files.
+  - `DatabaseDriverFactory` (`commonMain`) with `AndroidDatabaseDriverFactory` (`androidMain`, `AndroidSqliteDriver`, file `naira.db`) and `DesktopDatabaseDriverFactory` (`jvmMain`, `JdbcSqliteDriver`, file `naira.db` in the given directory); construct a database with `createDatabase(driverFactory)`.
+  - `UserSettings` (`commonMain`) wraps `com.russhwolf.settings.Settings`; currently stores `theme_mode`. App code uses the no-arg `Settings()` factory (Android `SharedPreferences` via androidx-startup, JVM `java.util.prefs.Preferences`).
 - Feature packages use `features/<feature>/screens/` and `features/<feature>/components/`. `SettingsScreen` is a thin route wrapper over `SettingsContent`.
 
 ## Conventions
@@ -61,9 +65,9 @@ Android builds require `local.properties` with `sdk.dir` (machine-specific, giti
 - Drawer actions other than `SETTINGS` (`CUSTOMIZE`, `PLUGINS`, `KNOWLEDGE`, `MEMORIES`, `USAGE_LIMIT`, `LOG_OUT`) currently only close the drawer.
 - Mic FAB and nav rail mic item just navigate to `Chat`; no speech recognition exists.
 - `koog-agents` is declared in `shared/commonMain` but unused; intended for the AI backend.
-- Theme mode is not persisted across app restarts.
-- Most UI strings are inline literals rather than string resources (only Android `app_name` is a resource).
-- Tests are placeholders (`assertEquals(3, 1 + 2)`) and provide no real coverage.
+- SQLDelight schema and queries exist, but no repository/UI reads or writes conversations yet.
+- Settings currently persists only theme mode; API keys and other preferences are still to be added.
+- Tests cover the database schema and settings persistence; the original placeholder tests remain.
 
 ## Change verification
 
