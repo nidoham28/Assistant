@@ -58,7 +58,7 @@ fun NairaBottomBar(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(64.dp),
+                            .height(70.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MainTab.entries.forEachIndexed { index, tab ->
@@ -79,7 +79,7 @@ fun NairaBottomBar(
                 onClick = onFabClick,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .size(56.dp),
+                    .size(65.dp),
                 shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -87,7 +87,7 @@ fun NairaBottomBar(
                 Icon(
                     imageVector = Icons.Filled.Mic,
                     contentDescription = "MIC",
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(30.dp),
                 )
             }
         }
